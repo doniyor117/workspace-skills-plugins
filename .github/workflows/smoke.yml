@@ -1,0 +1,47 @@
+name: Smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (Linux)
+        if: runner.os != 'Windows'
+        run: ./scripts/install.sh --include-personal
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\scripts\install.ps1 -IncludePersonal
+      - name: Check links (Linux)
+        if: runner.os != 'Windows'
+        run: |
+          test -f ~/.claude/skills/no-ai-slop/SKILL.md
+          test -f ~/.claude/skills/doniyors-writing/SKILL.md
+          ./scripts/install.sh --status
+          ./scripts/install.sh --clean
+          test ! -e ~/.claude/skills/no-ai-slop
+      - name: Check links (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($n in 'no-ai-slop', 'doniyors-writing') {
+            if (-not (Test-Path "$HOME\.claude\skills\$n\SKILL.md")) { throw "$n not linked" }
+          }
+          .\scripts\install.ps1 -Status
+          .\scripts\install.ps1 -Clean
+          if (Test-Path "$HOME\.claude\skills\no-ai-slop") { throw 'clean left a link behind' }

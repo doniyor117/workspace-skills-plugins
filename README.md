@@ -6,22 +6,38 @@ One command installs the whole curated set in any fresh environment so I don't h
 
 ## Quick start
 
+Requires `git` and Python 3. Skills are shallow-cloned into `~/.agents/repos/` and linked into `~/.agents/skills/` and `~/.claude/skills/`.
+
+**macOS, Linux, WSL**
+
 ```bash
 git clone https://github.com/doniyor117/workspace-skills-plugins.git
 cd workspace-skills-plugins
 ./scripts/install.sh
 ```
 
-Requires `git` and `python3`. Skills are shallow-cloned into `~/.agents/repos/` and symlinked into `~/.agents/skills/` and `~/.claude/skills/`.
+**Windows** (PowerShell 5.1 or 7+; install the prerequisites with `winget install Git.Git Python.Python.3.12` if needed)
+
+```powershell
+git clone https://github.com/doniyor117/workspace-skills-plugins.git
+cd workspace-skills-plugins
+.\scripts\install.ps1
+```
+
+No admin rights or Developer Mode needed: if Windows refuses symlinks, the script falls back to directory junctions. If PowerShell blocks the script, run `powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1`.
+
+Add `--include-personal` (`-IncludePersonal` on Windows) to get my own skills too. Run the same command again later with `--update` (`-Update`) to pull the latest.
 
 ### Common commands
+
+Each flag has a PowerShell twin: `--update` is `-Update`, `--all-agents` is `-AllAgents`, `--include-personal` is `-IncludePersonal`, `--include-partner` is `-IncludePartner`, `--status` is `-Status`, `--clean` is `-Clean`, and `--target DIR` is `-Target DIR`.
 
 | Command | What it does |
 | --- | --- |
 | `./scripts/install.sh` | Clone missing repos and link all default skills (241 total) |
 | `./scripts/install.sh --update` | `git pull --ff-only` all repos and refresh symlinks |
 | `./scripts/install.sh --all-agents` | Also link into `~/.gemini/skills`, `~/.gemini/antigravity/skills`, `~/.codex/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.config/opencode/skills` |
-| `./scripts/install.sh --include-personal` | Also include `doniyor117/no-ai-slop` and `doniyor117/writing-skill` |
+| `./scripts/install.sh --include-personal` | Also include my own skills from [`doniyor117/skills`](https://github.com/doniyor117/skills) (`no-ai-slop`, `doniyors-writing`) |
 | `./scripts/install.sh --include-partner` | Also include 71 `partner-built/` vendor skills from `anthropics/knowledge-work-plugins` |
 | `./scripts/install.sh --status` | Show cloned repos and linked skill counts |
 | `./scripts/install.sh --clean` | Remove symlinks managed by this repo |
@@ -40,8 +56,9 @@ Defined in [`manifest.json`](./manifest.json).
 - **OpenAI** ([`openai/skills`](https://github.com/openai/skills)) — `figma`, `figma-use`, `figma-implement-design`, `figma-create-design-system-rules`, `figma-generate-design`, `figma-generate-library`, `figma-code-connect-components`, `imagegen`.
 
 ### Optional personal skills (`--include-personal`)
-- **[`doniyor117/no-ai-slop`](https://github.com/doniyor117/no-ai-slop)** — anti-slop writing pass.
-- **[`doniyor117/writing-skill`](https://github.com/doniyor117/writing-skill)** — personal voice & writing guide.
+From [`doniyor117/skills`](https://github.com/doniyor117/skills), my own skills in one repo:
+- **`no-ai-slop`**: anti-slop writing pass.
+- **`doniyors-writing`**: personal voice and writing guide.
 
 ## For AI agents
 

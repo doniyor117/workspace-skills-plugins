@@ -17,6 +17,36 @@ CLONE_ROOT = pathlib.Path.home() / ".agents" / "repos"
 STATE_PATH = CLONE_ROOT / ".workspace-skills-state.json"
 
 
+def is_managed_link(path: pathlib.Path) -> bool:
+    """True for symlinks and, on Windows, directory junctions."""
+    if path.is_symlink():
+        return True
+    if os.name == "nt" and path.exists():
+        try:
+            attrs = os.lstat(path).st_file_attributes  # type: ignore[attr-defined]
+        except (OSError, AttributeError):
+            return False
+        return bool(attrs & 0x400)  # FILE_ATTRIBUTE_REPARSE_POINT
+    return False
+
+
+def remove_link(path: pathlib.Path) -> None:
+    if path.is_symlink():
+        path.unlink()
+    else:  # junction
+        os.rmdir(path)
+
+
+def make_link(link: pathlib.Path, src: pathlib.Path) -> None:
+    """Symlink link -> src. On Windows without symlink rights, use a junction."""
+    try:
+        link.symlink_to(src, target_is_directory=True)
+    except OSError:
+        if os.name != "nt":
+            raise
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(src)], check=True, stdout=subprocess.DEVNULL)
+
+
 def run(cmd: list[str], cwd: pathlib.Path | None = None) -> None:
     subprocess.run(cmd, cwd=cwd, check=True)
 
@@ -101,8 +131,8 @@ def clean_managed(targets: list[pathlib.Path] | None = None) -> int:
         t_dir = pathlib.Path(t_str)
         for name in state.get(t_str, []):
             link = t_dir / name
-            if link.is_symlink():
-                link.unlink()
+            if is_managed_link(link):
+                remove_link(link)
                 removed += 1
         state.pop(t_str, None)
     save_state(state)
@@ -195,20 +225,20 @@ def cmd_sync(args: argparse.Namespace, manifest: dict[str, Any]) -> None:
         # Remove stale symlinks previously managed by this tool
         for stale in sorted(prev_managed - set(planned.keys())):
             stale_path = t / stale
-            if stale_path.is_symlink():
-                stale_path.unlink()
+            if is_managed_link(stale_path):
+                remove_link(stale_path)
 
         for name, src in sorted(planned.items()):
             link = t / name
-            if link.is_symlink():
+            if is_managed_link(link):
                 if link.resolve() != src:
-                    link.unlink()
-                    link.symlink_to(src)
+                    remove_link(link)
+                    make_link(link, src)
             elif link.exists():
                 print(f"[skip]  non-symlink exists at {link}", file=sys.stderr)
                 continue
             else:
-                link.symlink_to(src)
+                make_link(link, src)
             new_managed.append(name)
 
         state[str(t)] = new_managed
@@ -231,7 +261,7 @@ def main() -> int:
     parser.add_argument("--clean", action="store_true", help="remove all symlinks managed by this repo")
     parser.add_argument("--all-agents", action="store_true", help="link into all extra agent-specific directories")
     parser.add_argument("--include-partner", action="store_true", help="also link partner-built skills from knowledge-work-plugins")
-    parser.add_argument("--include-personal", action="store_true", help="also link doniyor117/no-ai-slop and doniyor117/writing-skill")
+    parser.add_argument("--include-personal", action="store_true", help="also link my own skills from doniyor117/skills (no-ai-slop, doniyors-writing)")
     parser.add_argument("--target", action="append", help="additional skill target directory (repeatable)")
     args = parser.parse_args()
 

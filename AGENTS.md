@@ -9,7 +9,8 @@ of re-researching or re-picking skills from scratch.
 Run from the repository root:
 
 ```bash
-./scripts/install.sh
+./scripts/install.sh          # macOS, Linux, WSL
+.\scripts\install.ps1         # Windows PowerShell, same flags in PascalCase (-Update, -AllAgents, ...)
 ```
 
 What this does:
@@ -24,7 +25,7 @@ What this does:
 - `./scripts/install.sh --update` — pull latest commits (`git pull --ff-only`) in all cloned repos and refresh symlinks.
 - `./scripts/install.sh --all-agents` — also symlink into agent-specific global paths (`~/.gemini/skills`, `~/.gemini/antigravity/skills`, `~/.codex/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.config/opencode/skills`).
 - `./scripts/install.sh --target <dir>` — add any custom skill directory for the current harness.
-- `./scripts/install.sh --include-personal` — also link `doniyor117/no-ai-slop` and `doniyor117/writing-skill`.
+- `./scripts/install.sh --include-personal` — also link my own skills from `doniyor117/skills` (`no-ai-slop`, `doniyors-writing`).
 - `./scripts/install.sh --include-partner` — also link the 71 `partner-built/` vendor skills from `anthropics/knowledge-work-plugins`.
 - `./scripts/install.sh --status` — check cloned repos and linked counts.
 - `./scripts/install.sh --clean` — remove symlinks managed by this repo without touching unmanaged skills.

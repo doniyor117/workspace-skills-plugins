@@ -103,23 +103,14 @@
       ]
     },
     {
-      "id": "no-ai-slop",
-      "url": "https://github.com/doniyor117/no-ai-slop.git",
+      "id": "skills",
+      "url": "https://github.com/doniyor117/skills.git",
       "group": "personal",
       "mode": "list",
       "collision_prefix": "doniyor",
       "paths": [
-        "."
-      ]
-    },
-    {
-      "id": "writing-skill",
-      "url": "https://github.com/doniyor117/writing-skill.git",
-      "group": "personal",
-      "mode": "list",
-      "collision_prefix": "doniyor",
-      "paths": [
-        "."
+        "no-ai-slop",
+        "doniyors-writing"
       ]
     }
   ]
